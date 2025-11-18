@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriAssist Chatbot - AgriGuard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            background: #34495e;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+            display: flex;
+            gap: 30px;
+            min-height: 600px;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h2 {
+            margin-bottom: 5px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .user-message {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            margin-left: 50px;
+        }
+
+        .bot-message {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            margin-right: 50px;
+        }
+
+        .message-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message-content {
+            line-height: 1.5;
+        }
+
+        .audio-control {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-control audio {
+            flex: 1;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group input, .input-group select {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1em;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .file-upload input[type="file"] {
+            flex: 1;
+        }
+
+        .info-panel {
+            width: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .info-panel h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .suggestion-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #3498db;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #e0e0e0;
+            border-radius: 15px;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            animation: typing 1.4s infinite;
+            display: inline-block;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .info-panel {
+                width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav a {
+                width: 200px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AgriAssist Chatbot</h1>
+            <p>Your AI Agricultural Assistant - Get instant farming advice!</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">Home</a>
+            <a href="/chatbot">Chatbot</a>
+            <a href="/chat-history">Chat History</a>
+            <a href="/dashboard">Dashboard</a>
+        </div>
+
+        <div class="content">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2>💬 Chat with AgriAssist</h2>
+                    <p>Ask anything about agriculture, crops, or farming techniques</p>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <div class="message-header">
+                            <span>🤖 AgriAssist</span>
+                        </div>
+                        <div class="message-content">
+                            Hello! I'm AgriAssist, your agricultural AI assistant. How can I help you with farming, crops, or agricultural practices today?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <div class="input-group">
+                        <input type="text" id="messageInput" placeholder="Type your question about agriculture..." onkeypress="handleKeyPress(event)">
+                        <button onclick="sendMessage()" class="btn btn-primary" id="sendBtn">Send</button>
+                    </div>
+                    
+                    <div class="file-upload">
+                        <label>Or upload audio:</label>
+                        <input type="file" id="audioFile" accept="audio/*">
+                        <button onclick="uploadAudio()" class="btn btn-success" id="audioBtn">Upload Audio</button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 10px;">
+                        <a href="/chat-history" class="btn">View Chat History</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <h3>💡 Quick Questions</h3>
+                <div class="suggestions">
+                    <button class="suggestion-btn" onclick="askSuggestion('How to grow tomatoes?')">🍅 How to grow tomatoes?</button>
+                    <button class="suggestion-btn" onclick="askSuggestion('Best fertilizer for rice?')">🌾 Best fertilizer for rice?</button>
+                    <button class="suggestion-btn" onclick="askSuggestion('How to control pests?')">🐛 How to control pests?</button>
+                    <button class="suggestion-btn" onclick="askSuggestion('Soil preparation tips')">🌱 Soil preparation tips</button>
+                    <button class="suggestion-btn" onclick="askSuggestion('Irrigation methods')">💧 Irrigation methods</button>
+                    <button class="suggestion-btn" onclick="askSuggestion('Crop rotation benefits')">🔄 Crop rotation benefits</button>
+                </div>
+
+                <h3 style="margin-top: 30px;">ℹ️ Features</h3>
+                <ul style="color: #555; line-height: 1.6; padding-left: 20px;">
+                    <li>Text-based questions</li>
+                    <li>Audio file support</li>
+                    <li>Voice responses</li>
+                    <li>Chat history</li>
+                    <li>Agricultural expertise</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isProcessing = false;
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function askSuggestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message || isProcessing) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            messageInput.value = '';
+            
+            // Disable buttons
+            setProcessingState(true);
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Send to server
+            fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'text=' + encodeURIComponent(message)
+            })
+            .then(response => response.json())
+            .then(data => {
+                removeTypingIndicator();
+                
+                if (data.error) {
+                    addMessage('Error: ' + data.error, 'bot');
+                } else {
+                    addMessage(data.text, 'bot', data.voice);
+                }
+                
+                setProcessingState(false);
+            })
+            .catch(error => {
+                removeTypingIndicator();
+                addMessage('Sorry, there was an error processing your request.', 'bot');
+                setProcessingState(false);
+                console.error('Error:', error);
+            });
+        }
+
+        function uploadAudio() {
+            const audioFile = document.getElementById('audioFile').files[0];
+            
+            if (!audioFile || isProcessing) return;
+            
+            // Disable buttons
+            setProcessingState(true);
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            const formData = new FormData();
+            formData.append('audio', audioFile);
+            
+            fetch('/chat', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                removeTypingIndicator();
+                
+                if (data.error) {
+                    addMessage('Error: ' + data.error, 'bot');
+                } else {
+                    // Add both transcription and response
+                    const transcription = data.text.split('🤖 Answer:')[0].replace('🎤 Transcribed:', '').trim();
+                    const answer = data.text.split('🤖 Answer:')[1].trim();
+                    
+                    addMessage(`[Audio] ${transcription}`, 'user');
+                    addMessage(answer, 'bot', data.voice);
+                }
+                
+                setProcessingState(false);
+                document.getElementById('audioFile').value = '';
+            })
+            .catch(error => {
+                removeTypingIndicator();
+                addMessage('Sorry, there was an error processing your audio.', 'bot');
+                setProcessingState(false);
+                console.error('Error:', error);
+            });
+        }
+
+        function addMessage(content, sender, audioUrl = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            let messageHtml = `
+                <div class="message-header">
+                    <span>${sender === 'user' ? '👤 You' : '🤖 AgriAssist'}</span>
+                </div>
+                <div class="message-content">${content}</div>
+            `;
+            
+            if (audioUrl && sender === 'bot') {
+                messageHtml += `
+                    <div class="audio-control">
+                        <strong>🎧 Listen:</strong>
+                        <audio controls>
+                            <source src="${audioUrl}" type="audio/mpeg">
+                            Your browser does not support audio playback.
+                        </audio>
+                    </div>
+                `;
+            }
+            
+            messageDiv.innerHTML = messageHtml;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-header">
+                    <span>🤖 AgriAssist</span>
+                </div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        Typing <div class="typing-dots"><span>.</span><span>.</span><span>.</span></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function setProcessingState(processing) {
+            isProcessing = processing;
+            document.getElementById('sendBtn').disabled = processing;
+            document.getElementById('audioBtn').disabled = processing;
+            
+            if (processing) {
+                document.getElementById('sendBtn').textContent = 'Sending...';
+                document.getElementById('audioBtn').textContent = 'Uploading...';
+            } else {
+                document.getElementById('sendBtn').textContent = 'Send';
+                document.getElementById('audioBtn').textContent = 'Upload Audio';
+            }
+        }
+
+        // Focus on input when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>

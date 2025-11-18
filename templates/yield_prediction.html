@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yield Prediction - AgriGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🌾 Yield Prediction Result</h1>
+        
+        <div class="result-card">
+            <h2>Predicted Yield</h2>
+            <div class="result-value">{{ yield_pred }} kg/hectare</div>
+            
+            <div style="margin-top: 20px; text-align: left; display: inline-block;">
+                <p>📊 Input Parameters:</p>
+                <ul style="list-style: none; padding: 0;">
+                    <li>🌡️ Temperature: {{ temperature }}°C</li>
+                    <li>💧 Humidity: {{ humidity }}%</li>
+                    <li>🌧️ Rainfall: {{ rainfall }}mm</li>
+                    <li>🧪 Soil pH: {{ ph }}</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Crop Recommendations Section -->
+        <div class="card">
+            <h2>🌱 Recommended Crops for Your Conditions</h2>
+            
+            {% if crop_recommendations.highly_suitable %}
+            <div class="recommendation-category">
+                <h3 style="color: #28a745;">✅ Highly Suitable Crops</h3>
+                <div class="crops-grid">
+                    {% for crop in crop_recommendations.highly_suitable %}
+                    <div class="crop-card highly-suitable">
+                        <span class="crop-icon">🌿</span>
+                        <span class="crop-name">{{ crop }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if crop_recommendations.moderately_suitable %}
+            <div class="recommendation-category">
+                <h3 style="color: #ffc107;">🟡 Moderately Suitable Crops</h3>
+                <div class="crops-grid">
+                    {% for crop in crop_recommendations.moderately_suitable %}
+                    <div class="crop-card moderately-suitable">
+                        <span class="crop-icon">🌾</span>
+                        <span class="crop-name">{{ crop }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if crop_recommendations.suitable %}
+            <div class="recommendation-category">
+                <h3 style="color: #fd7e14;">🟠 Suitable Crops</h3>
+                <div class="crops-grid">
+                    {% for crop in crop_recommendations.suitable %}
+                    <div class="crop-card suitable">
+                        <span class="crop-icon">🌽</span>
+                        <span class="crop-name">{{ crop }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if not crop_recommendations.highly_suitable and not crop_recommendations.moderately_suitable and not crop_recommendations.suitable %}
+            <div class="no-crops">
+                <p>❌ No crops found suitable for the given conditions. Please adjust your parameters.</p>
+                <p><small>Try different temperature, humidity, rainfall, or pH values.</small></p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Farming Tips -->
+        <div class="card">
+            <h2>💡 Farming Tips for Your Conditions</h2>
+            <div class="tips-container">
+                <div class="tip">
+                    <h4>🌡️ Temperature Management</h4>
+                    <p>Current temperature: {{ temperature }}°C - 
+                    {% if temperature < 15 %}
+                    Consider using greenhouses or row covers for warmth.
+                    {% elif temperature > 35 %}
+                    Provide shade and ensure adequate irrigation to combat heat stress.
+                    {% else %}
+                    Optimal temperature range for most crops.
+                    {% endif %}
+                    </p>
+                </div>
+                
+                <div class="tip">
+                    <h4>💧 Humidity Control</h4>
+                    <p>Current humidity: {{ humidity }}% - 
+                    {% if humidity < 40 %}
+                    Low humidity may require more frequent irrigation.
+                    {% elif humidity > 80 %}
+                    High humidity - ensure good air circulation to prevent fungal diseases.
+                    {% else %}
+                    Ideal humidity level for healthy plant growth.
+                    {% endif %}
+                    </p>
+                </div>
+                
+                <div class="tip">
+                    <h4>🌧️ Water Management</h4>
+                    <p>Rainfall: {{ rainfall }}mm - 
+                    {% if rainfall < 100 %}
+                    Consider supplemental irrigation for optimal growth.
+                    {% elif rainfall > 300 %}
+                    Ensure proper drainage to prevent waterlogging.
+                    {% else %}
+                    Adequate rainfall for most agricultural crops.
+                    {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" style="text-align: center;">
+            <a href="/"><button>🏠 Back to Home</button></a>
+            <a href="/dashboard"><button>📊 View Dashboard</button></a>
+            <a href="/download_report"><button>📄 Download Report</button></a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriPredict - The Farmer's Digital Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>🌿 AgriPredict</h1>
+    <p style="text-align:center; color:#555;">AI-Powered Crop Disease Detection, Smart Yield Prediction & AI Assistant ChatBot</p>
+
+    <!-- === Leaf Image Upload Section === -->
+    <div class="card">
+      <h2>🩺 Upload Leaf Image for Disease Detection</h2>
+      <form action="/detect" method="POST" enctype="multipart/form-data">
+        <label id="fileLabel" for="leaf">Choose an image file:</label><br><br>
+        <input type="file" id="leaf" name="leaf" accept="image/*" onchange="previewImage(event)" required><br><br>
+        
+        <!-- Image Preview Section -->
+        <img id="imagePreview" alt="Preview will appear here"><br><br>
+
+        <button type="submit">Detect Disease</button>
+      </form>
+    </div>
+
+    <!-- === Yield Prediction Section === -->
+    <div class="card">
+      <h2>🌾 Enter Parameters for Yield Prediction</h2>
+      <form id="yieldForm" action="/predict" method="POST" onsubmit="return validateForm()">
+        <input type="number" name="temperature" placeholder="Temperature (°C)" step="0.1" required><br><br>
+        <input type="number" name="humidity" placeholder="Humidity (%)" step="0.1" required><br><br>
+        <input type="number" name="rainfall" placeholder="Rainfall (mm)" step="0.1" required><br><br>
+        <input type="number" name="ph" placeholder="Soil pH Value" step="0.1" required><br><br>
+        <button type="submit">Predict Yield</button>
+      </form>
+    </div>
+
+    <!-- === Dashboard Link === -->
+    <div class="card" style="text-align:center;">
+      <p>📊 View your previous predictions and analysis:</p>
+      <a href="/dashboard"><button>Go to Dashboard</button></a>
+    </div>
+  </div>
+
+    <!-- === Chatbot Link === -->
+    <div class="card" style="text-align:center;">
+      <p>💬 Need help? Chat with our agricultural assistant:</p>
+      <a href="/chatbot"><button style="background: linear-gradient(45deg, #FF6B6B, #FF8E53);">Open Agri Chatbot</button></a>
+    </div>
+  </div>
+
+
+  <!-- Link to JavaScript -->
+  <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+</body>
+</html>

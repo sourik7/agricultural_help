@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Disease Detection Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Disease Detection Result</h1>
+    <img src="{{ image_path }}" width="300">
+    <h2>Disease: {{ disease }}</h2>
+    <p>Confidence: {{ confidence }}%</p>
+    <a href="/">Back</a>
+  </div>
+</body>
+</html>

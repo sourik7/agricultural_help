@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat History - AgriGuard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            background: #34495e;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .history-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .history-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .chat-history {
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .chat-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chat-date {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .chat-id {
+            background: #34495e;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+
+        .query {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #2196f3;
+        }
+
+        .query strong {
+            color: #1976d2;
+        }
+
+        .response {
+            background: #f3e5f5;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #9c27b0;
+        }
+
+        .response strong {
+            color: #7b1fa2;
+        }
+
+        .audio-control {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-control audio {
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .no-history {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .no-history i {
+            font-size: 3em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #3498db;
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav a {
+                width: 200px;
+                text-align: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .chat-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 Chat History</h1>
+            <p>Review your previous conversations with AgriAssist</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">Home</a>
+            <a href="/chatbot">Chatbot</a>
+            <a href="/chat-history">Chat History</a>
+            <a href="/dashboard">Dashboard</a>
+        </div>
+
+        <div class="content">
+            <div class="controls">
+                <a href="/chatbot" class="btn btn-primary">💬 Start New Chat</a>
+                <button onclick="clearHistory()" class="btn btn-danger">🗑️ Clear History</button>
+            </div>
+
+            <div class="stats" id="statsContainer">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalChats">0</div>
+                    <div class="stat-label">Total Chats</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todayChats">0</div>
+                    <div class="stat-label">Today</div>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h2>📝 Conversation History</h2>
+                <div class="chat-history" id="chatHistory">
+                    <div class="loading">Loading chat history...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load chat history when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChatHistory();
+        });
+
+        function loadChatHistory() {
+            fetch('/api/history')
+                .then(response => response.json())
+                .then(data => {
+                    const chatHistory = document.getElementById('chatHistory');
+                    const statsContainer = document.getElementById('statsContainer');
+                    
+                    if (data.history && data.history.length > 0) {
+                        // Update stats
+                        document.getElementById('totalChats').textContent = data.history.length;
+                        
+                        const today = new Date().toDateString();
+                        const todayChats = data.history.filter(item => 
+                            new Date(item.created_at).toDateString() === today
+                        ).length;
+                        document.getElementById('todayChats').textContent = todayChats;
+                        
+                        // Display chat history
+                        chatHistory.innerHTML = '';
+                        
+                        data.history.forEach(item => {
+                            const chatItem = document.createElement('div');
+                            chatItem.className = 'chat-item';
+                            
+                            chatItem.innerHTML = `
+                                <div class="chat-header">
+                                    <span class="chat-id">Chat #${item.id}</span>
+                                    <span class="chat-date">${formatDate(item.created_at)}</span>
+                                </div>
+                                <div class="query">
+                                    <strong>👤 Your Question:</strong><br>
+                                    ${item.query_text}
+                                </div>
+                                <div class="response">
+                                    <strong>🤖 AgriAssist Response:</strong><br>
+                                    ${item.response_text}
+                                </div>
+                                ${item.audio_filename ? `
+                                <div class="audio-control">
+                                    <strong>🎧 Voice Response:</strong>
+                                    <audio controls>
+                                        <source src="/static/audio/${item.audio_filename}" type="audio/mpeg">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+                                ` : ''}
+                            `;
+                            
+                            chatHistory.appendChild(chatItem);
+                        });
+                    } else {
+                        chatHistory.innerHTML = `
+                            <div class="no-history">
+                                <i>💬</i>
+                                <p>No chat history found.</p>
+                                <p>Start a conversation with the chatbot to see your history here!</p>
+                                <a href="/chatbot" class="btn btn-primary" style="margin-top: 20px;">Start Chatting</a>
+                            </div>
+                        `;
+                        statsContainer.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading chat history:', error);
+                    document.getElementById('chatHistory').innerHTML = `
+                        <div class="no-history">
+                            <i>⚠️</i>
+                            <p>Error loading chat history.</p>
+                            <p>Please try again later.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all chat history? This action cannot be undone.')) {
+                fetch('/api/clear-history', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert('Chat history cleared successfully!');
+                        loadChatHistory();
+                    } else {
+                        alert('Error clearing history: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error clearing history:', error);
+                    alert('Error clearing chat history. Please try again.');
+                });
+            }
+        }
+
+        // Auto-refresh every 30 seconds if there are chats
+        setInterval(() => {
+            if (document.getElementById('totalChats').textContent !== '0') {
+                loadChatHistory();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
